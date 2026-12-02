@@ -8,21 +8,21 @@
       <stop offset="0%" stop-color="#F7F0E2"/>
       <stop offset="100%" stop-color="#E4D6B8"/>
     </linearGradient>
+    <linearGradient id="vineyard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E09A6A"/>
+      <stop offset="100%" stop-color="#C26B46"/>
+    </linearGradient>
     <linearGradient id="forest" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#48A868"/>
-      <stop offset="100%" stop-color="#256B45"/>
+      <stop offset="100%" stop-color="#236641"/>
     </linearGradient>
-    <linearGradient id="river" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#4CA3E8"/>
-      <stop offset="100%" stop-color="#1E5CA0"/>
+    <linearGradient id="ahr" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4DA6EB"/>
+      <stop offset="100%" stop-color="#1C589C"/>
     </linearGradient>
     <linearGradient id="carmine" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#EA4343"/>
-      <stop offset="100%" stop-color="#B82525"/>
-    </linearGradient>
-    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFE082"/>
-      <stop offset="100%" stop-color="#D99B26"/>
+      <stop offset="0%" stop-color="#E64040"/>
+      <stop offset="100%" stop-color="#B32222"/>
     </linearGradient>
   </defs>
 
@@ -35,30 +35,40 @@
     <!-- Base Parchment Tile -->
     <rect x="-150" y="-150" width="300" height="300" rx="36" fill="url(#parchment)"/>
 
-    <!-- Abstract Forest Block (Flush with Bottom-Left Corner) -->
-    <path d="M -150 48 L -8 48 L -46 150 L -114 150 Q -150 150 -150 114 Z" fill="url(#forest)"/>
+    <!-- Ahrtal North-Slope Vineyards (Top-Left Steep Terraces, Flush with Tile Corner) -->
+    <path d="M -114 -150 L 38 -150 L -22 -14 L -150 22 L -150 -114 Q -150 -150 -114 -150 Z"
+          fill="url(#vineyard)"/>
+    <!-- Crisp Minimalist Vineyard Terrace Stripes -->
+    <g stroke="#F7F0E2" stroke-opacity="0.55" stroke-width="4.5" stroke-linecap="round">
+      <line x1="-132" y1="-112" x2="-6" y2="-134"/>
+      <line x1="-134" y1="-84" x2="-16" y2="-104"/>
+      <line x1="-134" y1="-56" x2="-26" y2="-75"/>
+      <line x1="-134" y1="-28" x2="-36" y2="-45"/>
+      <line x1="-134" y1="0" x2="-52" y2="-14"/>
+    </g>
 
-    <!-- Abstract Prussian-Blue River Ribbon (Flush Left-to-Right) -->
-    <path d="M -150 30 C -60 -20, 35 66, 150 4 L 150 54 C 35 116, -60 30, -150 80 Z" fill="url(#river)"/>
+    <!-- Second Small Vineyard Terrace Patch (Right Steep Slope) -->
+    <path d="M 56 -150 L 114 -150 Q 150 -150 150 -114 L 150 -76 L 82 -64 Z"
+          fill="url(#vineyard)" fill-opacity="0.88"/>
+    <g stroke="#F7F0E2" stroke-opacity="0.50" stroke-width="4" stroke-linecap="round">
+      <line x1="78" y1="-126" x2="136" y2="-136"/>
+      <line x1="84" y1="-102" x2="136" y2="-111"/>
+      <line x1="90" y1="-78" x2="136" y2="-86"/>
+    </g>
 
-    <!-- Abstract Carmine Hollow Square (Vierkanthof / Extraction Frame) -->
-    <g transform="translate(36, -34)">
+    <!-- Eifel South-Slope Forest (Bottom-Left & Center-Bottom, Flush with Tile) -->
+    <path d="M -150 62 C -70 30, -10 105, 52 96 L 26 150 L -114 150 Q -150 150 -150 114 Z"
+          fill="url(#forest)"/>
+
+    <!-- Iconic Ahr River Meander (Tight S-Bend Through the Valley) -->
+    <path d="M -150 26 C -82 -14, -36 102, 46 58 C 96 31, 114 -14, 150 -6 L 150 40 C 118 34, 106 78, 54 106 C -34 152, -80 38, -150 72 Z"
+          fill="url(#ahr)"/>
+
+    <!-- Pure Carmine-Red Courtyard Farmstead (NO Outline, Clean Geometric Mark) -->
+    <g transform="translate(48, -30)">
       <path fill-rule="evenodd"
-            d="M -78,-78 L 78,-78 L 78,78 L -78,78 Z M -34,-34 L 34,-34 L 34,34 L -34,34 Z"
+            d="M -52,-52 L 52,-52 L 52,52 L -52,52 Z M -22,-22 L 22,-22 L 22,22 L -22,22 Z"
             fill="url(#carmine)"/>
-
-      <!-- Pixel-Exact Golden Vector Extraction Outline -->
-      <rect x="-78" y="-78" width="156" height="156" fill="none" stroke="url(#gold)" stroke-width="7"/>
-      <line x1="-142" y1="-78" x2="-78" y2="-78" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>
-
-      <!-- Crisp Vector Nodes -->
-      <g fill="#FFF9E6" stroke="#D99B26" stroke-width="6">
-        <circle cx="-78" cy="-78" r="13"/>
-        <circle cx="78" cy="-78" r="13"/>
-        <circle cx="78" cy="78" r="13"/>
-        <circle cx="-78" cy="78" r="13"/>
-        <circle cx="-142" cy="-78" r="9"/>
-      </g>
     </g>
   </g>
 </svg>

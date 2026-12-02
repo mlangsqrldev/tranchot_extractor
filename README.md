@@ -1,9 +1,15 @@
-# 🗺️ Tranchot Extractor: AI-Powered Historical Cartography Vectorization Engine
+<p align="center">
+  <img src="docs/logo.png" alt="HistMap / Tranchot Extractor Logo" width="160" />
+</p>
 
+# 🗺️ Tranchot / HistMap Extractor: AI-Powered Historical Cartography Vectorization Engine
+
+[![QGIS](https://img.shields.io/badge/QGIS-3.28%2B%20%7C%204.x-589632.svg)](https://qgis.org/)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Geospatial](https://img.shields.io/badge/GIS-GeoPandas%20%7C%20Rasterio%20%7C%20Shapely-orange.svg)](https://geopandas.org/)
-[![AI-Backend](https://img.shields.io/badge/AI-Meta%20SAM%20%7C%20EasyOCR-purple.svg)](https://github.com/facebookresearch/segment-anything)
+[![Geospatial](https://img.shields.io/badge/GIS-GeoPandas%20%7C%20GDAL%20%7C%20Shapely-orange.svg)](https://geopandas.org/)
+
+> 📖 **[Benutzerhandbuch (HANDBUCH.md)](HANDBUCH.md)** (Praxis-Leitfaden für Historiker:innen & QGIS) · 📚 **[Technisches Wiki (WIKI.md)](WIKI.md)** (Architektur, Algorithmen & Entwickler-Referenz)
 
 A high-performance, GIS-native feature extraction and vectorization system designed specifically for the **Tranchot and von Müffling Historical Map of the Rhineland (1803–1820)** (*Kartenaufnahme der Rheinlande durch Tranchot und von Müffling, 1:20.000 / 1:25.000*).
 

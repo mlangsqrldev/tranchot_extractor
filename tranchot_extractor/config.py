@@ -23,15 +23,15 @@ class BuildingConfig:
     lab_a_threshold: int = 133
     
     # Normalized Red Excess and Ratio thresholds (Bandpass Filter)
-    min_red_excess: float = 18.0
+    min_red_excess: float = 24.0
     max_red_excess: float = 255.0
     min_red_ratio: float = 1.05
     max_red_ratio: float = 999.0
-    min_building_thickness_px: float = 0.5
+    min_building_thickness_px: float = 1.5
     
     # Morphological filtering & geometric constraints
     morph_kernel_size: int = 1
-    min_building_area_px: float = 5.0
+    min_building_area_px: float = 15.0
     max_building_area_px: float = 35000.0
     min_stroke_width_px: float = 0.2
     max_aspect_ratio: float = 120.0  # Allows long thin courtyard walls, attached street rows, and rectangular wings

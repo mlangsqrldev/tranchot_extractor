@@ -420,13 +420,43 @@ class BuildingExtractor:
             m_hue
         ).astype(np.uint8) * 255
 
-        # Courtyard hole healing: closing the inverse mask connects fragmented courtyard holes (bridges over 1-px noise lines)
-        inv_m = 255 - carmine_mask
-        k_hole = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
-        inv_clean = cv2.morphologyEx(inv_m, cv2.MORPH_CLOSE, k_hole)
-        carmine_clean = 255 - inv_clean
+        # Wall thickness filter driven by config.min_building_thickness_px
+        # (replaces the old hardcoded 3x3 inverse-closing which acted as a destructive
+        # 3x3 morphological opening and erased 1-2 px wide buildings and courtyard walls).
+        min_thickness = float(getattr(self.config, 'min_building_thickness_px', 0.6))
+        if min_thickness > 1.0:
+            dist_fg = cv2.distanceTransform(carmine_mask, cv2.DIST_L2, 5)
+            radius = min_thickness * 0.5
+            core = (dist_fg > radius).astype(np.uint8) * 255
+            if np.any(core):
+                # Exact Euclidean opening of radius `radius`, clamped to original carmine_mask
+                dist_bg = cv2.distanceTransform(255 - core, cv2.DIST_L2, 5)
+                carmine_clean = np.where(
+                    (dist_bg <= radius + 0.5) & (carmine_mask > 0), 255, 0
+                ).astype(np.uint8)
+            else:
+                carmine_clean = np.zeros_like(carmine_mask)
+        else:
+            carmine_clean = carmine_mask
 
         preserve_courtyards = getattr(self.config, 'preserve_courtyards', True)
+
+        def _extract_valid_polygons(geom) -> List[Polygon]:
+            """Recursively unpack Polygon, MultiPolygon, and nested GeometryCollection."""
+            if geom is None or geom.is_empty:
+                return []
+            if isinstance(geom, Polygon):
+                if not geom.is_valid:
+                    geom = make_valid(geom)
+                    if not isinstance(geom, Polygon):
+                        return _extract_valid_polygons(geom)
+                return [geom] if (not geom.is_empty and geom.area > 0) else []
+            if hasattr(geom, 'geoms'):
+                out: List[Polygon] = []
+                for sub in geom.geoms:
+                    out.extend(_extract_valid_polygons(sub))
+                return out
+            return []
 
         cnts_all, hier_all = cv2.findContours(carmine_clean, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
         if cnts_all and hier_all is not None:
@@ -435,8 +465,12 @@ class BuildingExtractor:
                 if h_elem[3] != -1:
                     continue
                 cnt = cnts_all[i]
-                area = cv2.contourArea(cnt)
-                if area < self.config.min_building_area_px or area > self.config.max_building_area_px:
+                # Pixel-accurate area (cv2.contourArea alone underestimates WxH as (W-1)*(H-1))
+                contour_area = cv2.contourArea(cnt)
+                if contour_area <= 0.0:
+                    continue
+                pixel_area = contour_area + 0.5 * cv2.arcLength(cnt, True) + 1.0
+                if pixel_area < self.config.min_building_area_px or pixel_area > self.config.max_building_area_px:
                     continue
 
                 rect = cv2.minAreaRect(cnt)
@@ -444,7 +478,7 @@ class BuildingExtractor:
 
                 # Collect holes (interior courtyards of any enclosed farm/estate)
                 hole_polys = []
-                if preserve_courtyards and area >= 40.0:
+                if preserve_courtyards and pixel_area >= 40.0:
                     child_idx = h_elem[2]
                     while child_idx != -1:
                         h_cnt = cnts_all[child_idx]
@@ -456,14 +490,13 @@ class BuildingExtractor:
                                 h_p = Polygon(h_approx)
                                 if not h_p.is_valid:
                                     h_p = make_valid(h_p)
-                                if h_p.is_valid and not h_p.is_empty:
-                                    hole_polys.append(h_p)
+                                hole_polys.extend(_extract_valid_polygons(h_p))
                         child_idx = hier_all[0][child_idx][0]
 
                 # Geometry generation
                 if self.config.regularize_orthogonal:
                     # Orthogonal Manhattan regularizer if explicitly requested
-                    is_simple = (area <= 90.0) and len(hole_polys) == 0
+                    is_simple = (pixel_area <= 90.0) and len(hole_polys) == 0
                     if is_simple:
                         poly = Polygon(np.intp(cv2.boxPoints(rect)))
                     else:
@@ -494,13 +527,9 @@ class BuildingExtractor:
                                 except Exception:
                                     pass
 
-                    # Extract all valid polygon parts
-                    if isinstance(poly, Polygon) and not poly.is_empty and poly.is_valid:
-                        raw_polys.append((poly, angle))
-                    elif hasattr(poly, 'geoms'):
-                        for p in poly.geoms:
-                            if isinstance(p, Polygon) and not p.is_empty and p.is_valid:
-                                raw_polys.append((p, angle))
+                    # Recursively extract all valid polygon parts (handles GeometryCollection -> MultiPolygon)
+                    for p in _extract_valid_polygons(poly):
+                        raw_polys.append((p, angle))
 
         # Filter strictly within settlement boundaries if provided
         if settlement_boundaries and len(settlement_boundaries) > 0:

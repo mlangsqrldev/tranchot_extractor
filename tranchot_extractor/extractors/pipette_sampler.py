@@ -61,12 +61,12 @@ class PipetteSampler:
     """
 
     DEFAULT_CLASSES = [
-        {"class_id": "forest", "label": "Wald & Busch / Hecken", "hex": "#27ae60", "rgb": [90, 142, 75], "min_area": 100.0, "tex_w": 0.3},
-        {"class_id": "meadow", "label": "Wiese / Aue / Grünland", "hex": "#00cec9", "rgb": [120, 195, 175], "min_area": 200.0, "tex_w": 0.3},
-        {"class_id": "water", "label": "Gewässer / Rhein / Bäche", "hex": "#0984e3", "rgb": [95, 155, 200], "min_area": 15.0, "tex_w": 0.2},
-        {"class_id": "gravel", "label": "Kies- & Schotterbänke", "hex": "#e17055", "rgb": [215, 160, 120], "min_area": 80.0, "tex_w": 0.5},
-        {"class_id": "vineyard", "label": "Weinberge (Rebhänge)", "hex": "#d63031", "rgb": [190, 130, 95], "min_area": 200.0, "tex_w": 0.9},
-        {"class_id": "garden", "label": "Gärten / Nutzkulturen", "hex": "#a4b07e", "rgb": [165, 175, 140], "min_area": 100.0, "tex_w": 0.5},
+        {"class_id": "forest", "label": "Wald & Busch / Hecken", "hex": "#27ae60", "rgb": [90, 142, 75], "min_area": 100.0, "tex_w": 0.0, "tex_mean": 32.0, "tex_std": 15.0},
+        {"class_id": "meadow", "label": "Wiese / Aue / Grünland", "hex": "#00cec9", "rgb": [160, 174, 142], "min_area": 200.0, "tex_w": 0.0, "tex_mean": 18.0, "tex_std": 10.0},
+        {"class_id": "water", "label": "Gewässer / Rhein / Bäche", "hex": "#0984e3", "rgb": [95, 155, 200], "min_area": 15.0, "tex_w": 0.0, "tex_mean": 16.0, "tex_std": 10.0},
+        {"class_id": "gravel", "label": "Kies- & Schotterbänke", "hex": "#e17055", "rgb": [215, 160, 120], "min_area": 80.0, "tex_w": 0.0, "tex_mean": 30.0, "tex_std": 14.0},
+        {"class_id": "vineyard", "label": "Weinberge (Rebhänge)", "hex": "#d63031", "rgb": [190, 130, 95], "min_area": 200.0, "tex_w": 0.0, "tex_mean": 35.0, "tex_std": 15.0},
+        {"class_id": "garden", "label": "Gärten / Nutzkulturen", "hex": "#a4b07e", "rgb": [165, 175, 140], "min_area": 100.0, "tex_w": 0.0, "tex_mean": 24.0, "tex_std": 12.0},
     ]
 
     def __init__(self):
@@ -81,7 +81,7 @@ class PipetteSampler:
             stamp_id=1, cx=0.0, cy=0.0, radius=8,
             rgb=rgb_green, hsv=[0, 0, 0], lab=[int(x) for x in lab_green],
             hex_color="#5a8e4b", lab_std=[14.0, 4.5, 5.5],
-            tex_energy_mean=50.0, tex_energy_std=15.0,
+            tex_energy_mean=32.0, tex_energy_std=15.0,
             dir_coherence_mean=0.5, dir_coherence_std=0.15,
             name="Wald (Grünlasur / Laub- & Nadelwald)",
             raw_pixels=100, distilled_pixels=100
@@ -92,20 +92,20 @@ class PipetteSampler:
             stamp_id=2, cx=0.0, cy=0.0, radius=8,
             rgb=rgb_yellow, hsv=[0, 0, 0], lab=[int(x) for x in lab_yellow],
             hex_color="#b6c676", lab_std=[14.0, 4.5, 6.0],
-            tex_energy_mean=50.0, tex_energy_std=15.0,
+            tex_energy_mean=32.0, tex_energy_std=15.0,
             dir_coherence_mean=0.5, dir_coherence_std=0.15,
             name="Hangwald & Buschwerk (Gelbgrün)",
             raw_pixels=100, distilled_pixels=100
         )
-        rgb_woodland = [224, 208, 138]
+        rgb_woodland = [158, 152, 108]
         lab_woodland = list(cv2.cvtColor(np.uint8([[rgb_woodland]]), cv2.COLOR_RGB2LAB)[0, 0])
         s_woodland = StampEntry(
             stamp_id=3, cx=0.0, cy=0.0, radius=8,
             rgb=rgb_woodland, hsv=[0, 0, 0], lab=[int(x) for x in lab_woodland],
-            hex_color="#e0d08a", lab_std=[16.0, 5.0, 7.0],
-            tex_energy_mean=50.0, tex_energy_std=15.0,
+            hex_color="#9e986c", lab_std=[16.0, 4.5, 6.5],
+            tex_energy_mean=32.0, tex_energy_std=15.0,
             dir_coherence_mean=0.5, dir_coherence_std=0.15,
-            name="Bergkuppen-Waldlasur (Mühlberg / Busch & Hecken)",
+            name="Bergkuppen-Waldlasur (Oliv-Hangwald)",
             raw_pixels=100, distilled_pixels=100
         )
         return [s_green, s_yellow, s_woodland]
@@ -145,7 +145,18 @@ class PipetteSampler:
             name="Ufersand & Schlick",
             raw_pixels=100, distilled_pixels=100
         )
-        return [s1, s2, s3]
+        rgb_aged_river = [136, 153, 154]
+        lab_aged_river = list(cv2.cvtColor(np.uint8([[rgb_aged_river]]), cv2.COLOR_RGB2LAB)[0, 0])
+        s4 = StampEntry(
+            stamp_id=4, cx=0.0, cy=0.0, radius=8,
+            rgb=rgb_aged_river, hsv=[0, 0, 0], lab=[int(x) for x in lab_aged_river],
+            hex_color="#88999a", lab_std=[15.0, 4.5, 5.0],
+            tex_energy_mean=15.0, tex_energy_std=8.0,
+            dir_coherence_mean=0.3, dir_coherence_std=0.15,
+            name="Gealterter Flusslauf (Graublau)",
+            raw_pixels=100, distilled_pixels=100
+        )
+        return [s1, s2, s3, s4]
 
     def _create_default_water_stamps(self) -> List[StampEntry]:
         """Creates authentic historical Tranchot water nuances: Prussian blue river wash, deep channel flow, and shallow brooks."""
@@ -182,7 +193,18 @@ class PipetteSampler:
             name="Uferzone & Seitenbach (Hellblau / Mühlengraben)",
             raw_pixels=100, distilled_pixels=100
         )
-        return [s1, s2, s3]
+        rgb_aged_river = [136, 153, 154]
+        lab_aged_river = list(cv2.cvtColor(np.uint8([[rgb_aged_river]]), cv2.COLOR_RGB2LAB)[0, 0])
+        s4 = StampEntry(
+            stamp_id=4, cx=0.0, cy=0.0, radius=8,
+            rgb=rgb_aged_river, hsv=[0, 0, 0], lab=[int(x) for x in lab_aged_river],
+            hex_color="#88999a", lab_std=[15.0, 4.5, 5.0],
+            tex_energy_mean=15.0, tex_energy_std=8.0,
+            dir_coherence_mean=0.3, dir_coherence_std=0.15,
+            name="Gealterter Flusslauf (Graublau)",
+            raw_pixels=100, distilled_pixels=100
+        )
+        return [s1, s2, s3, s4]
 
     def _init_defaults(self):
         self.samples.clear()
@@ -207,10 +229,12 @@ class PipetteSampler:
                 hex_color=c["hex"],
                 tolerance=24,
                 min_area_px=c["min_area"],
-                active=True,
+                active=(c["class_id"] != "gravel"),
                 sampled_points=[c["rgb"]],
                 texture_weight=c["tex_w"],
-                lab_std=[8.0, 4.0, 4.0],
+                lab_std=[12.0, 5.0, 6.0] if c["class_id"] == "meadow" else [8.0, 4.0, 4.0],
+                tex_energy_mean=c.get("tex_mean", 18.0),
+                tex_energy_std=c.get("tex_std", 10.0),
                 has_pattern_profile=(len(stamps) > 0),
                 stamps=stamps,
             )
@@ -860,7 +884,7 @@ class PipetteSampler:
             min_area_px=max(350.0, getattr(existing, 'min_area_px', 350.0)),
             active=True,
             sampled_points=[mean_rgb],
-            texture_weight=mu_tex,
+            texture_weight=float(getattr(existing, 'texture_weight', 0.5)),
             lab_std=[float(x) for x in std_lab],
             tex_energy_mean=mu_tex,
             tex_energy_std=sigma_tex,
@@ -896,6 +920,8 @@ class PipetteSampler:
         active_class_ids: Optional[List[str]] = None,
         closing_kernel_px: int = 18,
         fill_holes_area: float = 20000.0,
+        external_scale_factor: float = 1.0,
+        output_class_ids: Optional[List[str]] = None,
     ) -> Dict[str, List[Polygon]]:
         """
         Rock-solid competitive multi-class land-use segmentation using CIE-Lab Mahalanobis metric,
@@ -904,6 +930,8 @@ class PipetteSampler:
         active_classes = [
             s for s in self.samples.values()
             if s.active and (active_class_ids is None or s.class_id in active_class_ids)
+            if (s.active or (output_class_ids is not None and s.class_id in output_class_ids))
+            and (active_class_ids is None or s.class_id in active_class_ids)
         ]
         if not active_classes:
             return {}
@@ -920,6 +948,8 @@ class PipetteSampler:
             small = image_rgb
 
         inv_scale = 1.0 / scale_factor
+        effective_scale = scale_factor * max(1e-4, float(external_scale_factor))
+        area_scale = max(1e-8, float(external_scale_factor) ** 2)
 
         # 2. Color Spaces & Texture Computation
         gray = cv2.cvtColor(small, cv2.COLOR_RGB2GRAY).astype(np.float32)
@@ -970,24 +1000,26 @@ class PipetteSampler:
         b_p = pigment_rgb[:, :, 2].astype(int)
 
         # 3. Paper & Mountain Relief Baselines
-        # Real forest wash detection (classic green wash OR yellow-green woodland glaze on hilltops)
+        # Real forest wash detection (classic green wash OR olive hill-woodland, excluding ochre sandbars)
         has_classic_green = (a_chan <= 124.5) & (g_p >= b_p + 10) & (g_p >= r_p - 4) & (b_chan >= 132.0)
         has_yellow_woodland = (
-            (b_chan >= 148.0) & 
-            (g_p >= b_p + 22) & 
-            (a_chan <= 139.0) & 
-            (r_p <= g_p + 50) & 
-            (l_chan >= 100.0)
+            (b_chan >= 146.0) &
+            (g_p >= b_p + 20) &
+            (a_chan <= 129.0) &
+            (r_p <= g_p + 18) &
+            (l_chan >= 95.0) &
+            (l_chan <= 185.0)
         )
         has_forest_wash = has_classic_green | has_yellow_woodland
 
-        # Real meadow wash detection (cool turquoise/green valley wash)
+        # Real meadow wash detection (pale green valley wash — strictly excludes cool blue-grey rivers!)
         has_meadow_wash = (
-            (a_chan <= 124.2) &
-            (b_chan <= 141.0) &
-            (g_p >= r_p) &
-            (g_p >= b_p - 4) &
-            (sat >= 7.0)
+            (a_chan <= 126.5) &
+            (b_chan >= 132.0) &
+            (b_chan <= 146.0) &
+            (g_p >= r_p - 3) &
+            (g_p >= b_p + 8) &
+            (sat >= 6.0)
         )
 
         # Baseline: Mountain Relief / Slope Hachures (Schraffen auf Bergen/Hängen OHNE Farblasur)
@@ -1018,11 +1050,7 @@ class PipetteSampler:
         paper_chroma = np.sqrt((a_chan - 128.0)**2 + (np.maximum(0.0, b_chan - 142.0))**2)
         p_l_dist = (np.maximum(0.0, 172.0 - l_chan) / 16.0) + (np.maximum(0.0, l_chan - 232.0) / 20.0)
         d_paper = (paper_chroma / 2.5) + p_l_dist
-        has_gravel_active = any(("gravel" in s.class_id.lower() or "kies" in s.class_id.lower()) for s in active_classes)
-        if not has_gravel_active:
-            d_paper = np.where(is_pure_paper, 0.05, d_paper)
-        else:
-            d_paper = np.where(is_pure_paper, np.maximum(0.18, d_paper), d_paper)
+        d_paper = np.where(is_pure_paper, 0.05, d_paper)
 
         # 4. Compute Distance Volume for Active Classes
         dist_maps = [d_paper, d_relief_slope]  # Index 0: Paper, Index 1: Mountain Relief
@@ -1033,8 +1061,8 @@ class PipetteSampler:
             if "water" in cid or "gewässer" in cid or "wasser" in cid:
                 water_grid_idx = idx
 
-            is_watercolor_class = ("forest" in cid or "wald" in cid or "meadow" in cid or "wiese" in cid or "weide" in cid or "water" in cid or "gewässer" in cid or "wasser" in cid)
             tol_scale = float(getattr(sample, "tolerance", 24)) / 24.0
+            w_tex = max(0.0, float(getattr(sample, "texture_weight", 0.5)))
 
             if getattr(sample, "stamps", None) and len(sample.stamps) > 0:
                 stamp_dists = []
@@ -1046,13 +1074,12 @@ class PipetteSampler:
                         ((a_chan - mu_a) / (sig_a * tol_scale)) ** 2 +
                         ((b_chan - mu_b) / (sig_b * tol_scale)) ** 2
                     )
-                    if is_watercolor_class:
-                        total_dist_stamp = d_col
+                    if w_tex > 0.0:
+                        d_tex = np.abs(tex_energy - s.tex_energy_mean) / max(4.0, float(s.tex_energy_std))
+                        d_dir = np.abs(dir_coh - s.dir_coherence_mean) / max(0.08, float(s.dir_coherence_std))
+                        total_dist_stamp = d_col + (w_tex * 0.35 * d_tex) + (w_tex * 0.20 * d_dir)
                     else:
-                        d_tex = np.abs(tex_energy - s.tex_energy_mean) / s.tex_energy_std
-                        d_dir = np.abs(dir_coh - s.dir_coherence_mean) / s.dir_coherence_std
-                        w_tex = float(getattr(sample, "texture_weight", 0.5))
-                        total_dist_stamp = d_col + (w_tex * 0.4 * d_tex) + (w_tex * 0.25 * d_dir)
+                        total_dist_stamp = d_col
                     stamp_dists.append(total_dist_stamp)
 
                 total_dist = np.minimum.reduce(stamp_dists) if len(stamp_dists) > 1 else stamp_dists[0]
@@ -1065,17 +1092,18 @@ class PipetteSampler:
                     ((a_chan - mu_a) / (sig_a * tol_scale)) ** 2 +
                     ((b_chan - mu_b) / (sig_b * tol_scale)) ** 2
                 )
-                if is_watercolor_class:
-                    total_dist = d_col
-                else:
+                if w_tex > 0.0:
                     if getattr(sample, 'has_pattern_profile', False):
-                        d_tex = np.abs(tex_energy - sample.tex_energy_mean) / sample.tex_energy_std
-                        d_dir = np.abs(dir_coh - sample.dir_coherence_mean) / sample.dir_coherence_std
-                        w_tex = float(getattr(sample, "texture_weight", 0.5))
-                        total_dist = d_col + (w_tex * 0.4 * d_tex) + (w_tex * 0.25 * d_dir)
+                        d_tex = np.abs(tex_energy - sample.tex_energy_mean) / max(4.0, float(sample.tex_energy_std))
+                        d_dir = np.abs(dir_coh - sample.dir_coherence_mean) / max(0.08, float(sample.dir_coherence_std))
+                        total_dist = d_col + (w_tex * 0.35 * d_tex) + (w_tex * 0.20 * d_dir)
                     else:
-                        tex_norm = (tex_energy - 18.0) / 10.0
-                        total_dist = d_col - (sample.texture_weight * tex_norm * 0.3)
+                        ref_tex = float(getattr(sample, 'tex_energy_mean', 18.0))
+                        ref_std = max(6.0, float(getattr(sample, 'tex_energy_std', 10.0)))
+                        d_tex = np.abs(tex_energy - ref_tex) / ref_std
+                        total_dist = d_col + (w_tex * 0.35 * d_tex)
+                else:
+                    total_dist = d_col
 
             dist_maps.append(total_dist)
 
@@ -1084,20 +1112,33 @@ class PipetteSampler:
         min_dists = np.min(dist_stack, axis=2)
 
         # 5. Broad Spectral Plausibility Gates (prevents false bleed across categories)
+        # Exclude saturated carmine-red village buildings & red highways from vineyards
+        is_carmine_raw = ((r_p - np.maximum(g_p, b_p)) >= 20) & (a_chan >= 135.0)
+        is_carmine_building = cv2.dilate(
+            is_carmine_raw.astype(np.uint8) * 255,
+            cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)),
+            iterations=1
+        ) > 0
+
         gate_forest = has_forest_wash & (~is_pure_paper) & (~is_uncolored_slope)
         gate_meadow = has_meadow_wash & (~is_pure_paper) & (~is_uncolored_slope)
-        gate_water = (b_chan <= 129.5) & (b_p >= r_p - 8) & (~has_forest_wash) & (~is_pure_paper) & (~is_uncolored_slope)
+        gate_water = (b_chan <= 130.5) & (b_p >= r_p + 2) & (hatch_density <= 0.12) & (~has_forest_wash) & (~is_pure_paper) & (~is_uncolored_slope)
         gate_vineyard = (
-            (a_chan >= 130.0) & 
-            (r_p >= g_p) & 
-            (r_p >= b_p + 4) & 
+            (a_chan >= 130.0) &
+            (r_p >= g_p) &
+            (r_p >= b_p + 4) &
+            (~is_carmine_building) &
             (~( (a_chan <= 127.5) & (b_chan >= 148.0) & (g_p >= b_p + 30) )) &
             (~is_pure_paper)
         )
         gate_gravel = (
             (r_p >= b_p - 4) &
             (g_p >= b_p - 10) &
-            (~has_forest_wash)
+            (l_chan <= 200.0) &
+            (b_chan <= 146.0) &
+            (~has_forest_wash) &
+            (~is_pure_paper) &
+            (~is_uncolored_slope)
         )
 
         # Collar filter (ignore scanned map collar and outer border lines)
@@ -1115,31 +1156,51 @@ class PipetteSampler:
             cid = sample.class_id.lower()
             tol_scale = float(getattr(sample, "tolerance", 24)) / 24.0
             max_allowed_dist = 3.6 * (tol_scale ** 0.6)
+
+            # Build dynamic gate from user-sampled stamps (cx != 0 or cy != 0) so aged maps aren't blocked
+            user_stamps = [
+                st for st in (getattr(sample, "stamps", None) or [])
+                if (getattr(st, "cx", 0) != 0 or getattr(st, "cy", 0) != 0)
+            ]
+            user_gate = None
+            if user_stamps:
+                user_gate = np.zeros((sh, sw), dtype=bool)
+                for st in user_stamps:
+                    u_l, u_a, u_b = st.lab
+                    s_l, s_a, s_b = st.lab_std
+                    user_gate |= (
+                        (np.abs(l_chan - u_l) <= max(22.0, s_l * 2.5 * tol_scale)) &
+                        (np.abs(a_chan - u_a) <= max(10.0, s_a * 2.5 * tol_scale)) &
+                        (np.abs(b_chan - u_b) <= max(10.0, s_b * 2.5 * tol_scale))
+                    )
+                user_gate &= (~is_pure_paper)
+
             if "forest" in cid or "wald" in cid:
-                gate = gate_forest
+                gate = gate_forest | (user_gate & (~is_uncolored_slope)) if user_gate is not None else gate_forest
                 c_mask = ((winner_idx == idx) & (min_dists <= max_allowed_dist) & gate & valid_collar & (~is_pure_paper) & (~is_uncolored_slope))
             elif "meadow" in cid or "wiese" in cid or "weide" in cid:
-                gate = gate_meadow
+                gate = gate_meadow | (user_gate & (~is_uncolored_slope)) if user_gate is not None else gate_meadow
                 c_mask = ((winner_idx == idx) & (min_dists <= max_allowed_dist) & gate & valid_collar & (~is_pure_paper) & (~is_uncolored_slope))
             elif "garden" in cid or "garten" in cid:
-                gate = (a_chan <= 127.0) & (b_chan <= 145.0) & (g_p >= b_p + 5) & (~is_pure_paper) & (~is_uncolored_slope)
+                base_garden = (a_chan <= 127.0) & (b_chan <= 145.0) & (g_p >= b_p + 5) & (~is_pure_paper) & (~is_uncolored_slope)
+                gate = base_garden | (user_gate & (~is_uncolored_slope)) if user_gate is not None else base_garden
                 c_mask = ((winner_idx == idx) & (min_dists <= max_allowed_dist) & gate & valid_collar & (~is_pure_paper) & (~is_uncolored_slope))
             elif "water" in cid or "gewässer" in cid or "wasser" in cid:
-                gate = gate_water
+                gate = gate_water | (user_gate & (~is_uncolored_slope)) if user_gate is not None else gate_water
                 c_mask = ((winner_idx == idx) & (min_dists <= max_allowed_dist) & gate & valid_collar & (~is_pure_paper) & (~is_uncolored_slope))
             elif "vineyard" in cid or "wein" in cid:
-                gate = gate_vineyard
+                gate = gate_vineyard | (user_gate & (~is_uncolored_slope)) if user_gate is not None else gate_vineyard
                 c_mask = ((winner_idx == idx) & (min_dists <= max_allowed_dist) & gate & valid_collar & (~is_pure_paper) & (~is_uncolored_slope))
             elif "gravel" in cid or "kies" in cid:
-                gate = gate_gravel
-                c_mask = ((winner_idx == idx) & (min_dists <= max_allowed_dist) & gate & valid_collar)
+                gate = gate_gravel | (user_gate & (~is_uncolored_slope)) if user_gate is not None else gate_gravel
+                c_mask = ((winner_idx == idx) & (min_dists <= max_allowed_dist) & gate & valid_collar & (~is_pure_paper) & (~is_uncolored_slope))
             else:
                 gate = (~is_pure_paper)
                 c_mask = ((winner_idx == idx) & (min_dists <= max_allowed_dist) & gate & valid_collar)
 
             if "meadow" in cid or "wiese" in cid or "weide" in cid:
                 density = cv2.boxFilter(c_mask.astype(np.float32), -1, (15, 15))
-                c_mask = (density >= 0.25) & gate & valid_collar & (~is_pure_paper) & (~is_uncolored_slope)
+                c_mask = (density >= 0.15) & gate & valid_collar & (~is_pure_paper) & (~is_uncolored_slope)
             elif "forest" in cid or "wald" in cid:
                 density = cv2.boxFilter(c_mask.astype(np.float32), -1, (15, 15))
                 c_mask = (density >= 0.20) & gate & valid_collar & (~is_pure_paper) & (~is_uncolored_slope)
@@ -1153,6 +1214,25 @@ class PipetteSampler:
             winner_grid_clean[water_raw_mask] = water_grid_idx
 
         # 7. Vectorize each class with specialized geometry pipelines
+        from shapely.validation import make_valid
+
+        def _extract_valid_polygons(geom) -> List[Polygon]:
+            """Recursively unpack Polygon, MultiPolygon, and nested GeometryCollection."""
+            if geom is None or geom.is_empty:
+                return []
+            if isinstance(geom, Polygon):
+                if not geom.is_valid:
+                    geom = make_valid(geom)
+                    if not isinstance(geom, Polygon):
+                        return _extract_valid_polygons(geom)
+                return [geom] if (not geom.is_empty and geom.area > 0) else []
+            if hasattr(geom, "geoms"):
+                out: List[Polygon] = []
+                for sub in geom.geoms:
+                    out.extend(_extract_valid_polygons(sub))
+                return out
+            return []
+
         results: Dict[str, List[Polygon]] = {}
 
         for idx, sample in enumerate(active_classes, 2):
@@ -1163,58 +1243,61 @@ class PipetteSampler:
                 continue
 
             cid = sample.class_id
-            user_min_area = float(getattr(sample, "min_area_px", 0.0))
+            user_min_area = float(getattr(sample, "min_area_px", 0.0)) * area_scale
             if cid == "water":
                 # Specialized water ribbon & lake pipeline with dynamic gap closing (bridges, dams, text)
-                k_size = max(3, int(round(closing_kernel_px * scale_factor)))
+                k_size = max(3, int(round(closing_kernel_px * effective_scale)))
                 k_close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k_size, k_size))
                 k_dilate = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
                 mask_closed = cv2.morphologyEx(c_mask, cv2.MORPH_CLOSE, k_close)
                 mask_clean = cv2.dilate(mask_closed, k_dilate, iterations=1)
                 mask_clean[is_pure_paper] = 0
                 mask_clean[is_uncolored_slope] = 0
-                min_area = max(5.0, user_min_area) if user_min_area > 0 else 15.0
+                min_area = max(5.0 * area_scale, user_min_area) if user_min_area > 0 else (15.0 * area_scale)
                 approx_eps = 0.5
-                min_hole_area = max(50.0, 300.0 * (scale_factor ** 2))
+                min_hole_area = max(50.0, 300.0 * (effective_scale ** 2))
             elif cid == "forest":
-                # Dynamic forest canopy closing: bridges foliage crowns without fusing distant hills
-                k_size = max(5, int(round(min(14, closing_kernel_px) * scale_factor)))
+                # Dynamic forest canopy closing (no artificial 14 px cap!)
+                k_size = max(3, int(round(closing_kernel_px * effective_scale)))
                 k_close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k_size, k_size))
                 mask_clean = cv2.morphologyEx(c_mask, cv2.MORPH_CLOSE, k_close)
                 mask_clean[is_pure_paper] = 0
                 mask_clean[is_uncolored_slope] = 0
-                min_area = max(25.0, user_min_area) if user_min_area > 0 else 100.0
+                min_area = max(5.0 * area_scale, user_min_area) if user_min_area > 0 else (100.0 * area_scale)
                 approx_eps = 0.5
-                min_hole_area = min(3000.0, fill_holes_area) * (scale_factor ** 2)
+                min_hole_area = min(3000.0, fill_holes_area) * (effective_scale ** 2)
             elif cid in ("meadow", "garden"):
                 # Clean agricultural parcel blocks without bridging roads
-                k_size = max(5, int(round(closing_kernel_px * scale_factor * 0.6)))
+                k_size = max(3, int(round(closing_kernel_px * effective_scale * 0.6)))
                 k_close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k_size, k_size))
                 mask_clean = cv2.morphologyEx(c_mask, cv2.MORPH_CLOSE, k_close)
                 mask_clean[is_pure_paper] = 0
                 mask_clean[is_uncolored_slope] = 0
-                min_area = max(25.0, user_min_area) if user_min_area > 0 else 200.0
+                min_area = max(5.0 * area_scale, user_min_area) if user_min_area > 0 else (200.0 * area_scale)
                 approx_eps = 0.5
-                min_hole_area = 2000.0 * (scale_factor ** 2)
+                min_hole_area = 2000.0 * (effective_scale ** 2)
             elif cid in ("gravel", "kies"):
                 # Sandbar and gravel bank morphology: bridge stippling dots into contiguous bars
-                k_size = max(3, int(round(closing_kernel_px * scale_factor)))
+                k_size = max(3, int(round(closing_kernel_px * effective_scale)))
                 k_close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k_size, k_size))
                 mask_clean = cv2.morphologyEx(c_mask, cv2.MORPH_CLOSE, k_close)
-                min_area = max(10.0, user_min_area) if user_min_area > 0 else 50.0
+                mask_clean[is_pure_paper] = 0
+                mask_clean[is_uncolored_slope] = 0
+                min_area = max(5.0 * area_scale, user_min_area) if user_min_area > 0 else (50.0 * area_scale)
                 approx_eps = 0.5
-                min_hole_area = 2000.0 * (scale_factor ** 2)
+                min_hole_area = 2000.0 * (effective_scale ** 2)
             else:
-                k_size = max(5, int(round(closing_kernel_px * scale_factor * 0.6)))
+                k_size = max(3, int(round(closing_kernel_px * effective_scale * 0.6)))
                 k_close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k_size, k_size))
                 k_dilate = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
                 mask_closed = cv2.morphologyEx(c_mask, cv2.MORPH_CLOSE, k_close)
                 mask_clean = cv2.dilate(mask_closed, k_dilate, iterations=1)
                 mask_clean[is_pure_paper] = 0
                 mask_clean[is_uncolored_slope] = 0
-                min_area = max(25.0, user_min_area) if user_min_area > 0 else 150.0
+                min_area = max(5.0 * area_scale, user_min_area) if user_min_area > 0 else (150.0 * area_scale)
                 approx_eps = 0.5
                 min_hole_area = 5000.0 * (scale_factor ** 2)
+                min_hole_area = 5000.0 * (effective_scale ** 2)
 
             cnts, hierarchy = cv2.findContours(mask_clean, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
             if not cnts or hierarchy is None:
@@ -1273,20 +1356,18 @@ class PipetteSampler:
                                     edge1 = np.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1])
                                     edge2 = np.hypot(pts[2][0] - pts[1][0], pts[2][1] - pts[1][1])
                                     min_thick = min(edge1, edge2)
-                                    if min_thick < 3.0:
+                                    min_thick_thresh = (1.5 if cid == "water" else 3.0) * max(1e-4, float(external_scale_factor))
+                                    if min_thick < min_thick_thresh:
                                         return False
                         except Exception:
                             pass
                         return True
 
-                    if poly.is_valid and not poly.is_empty:
-                        if isinstance(poly, Polygon):
-                            if _accept_polygon(poly):
-                                polys.append(poly.simplify(1.0, preserve_topology=True))
-                        elif hasattr(poly, "geoms"):
-                            for sub_p in poly.geoms:
-                                if _accept_polygon(sub_p):
-                                    polys.append(sub_p.simplify(1.0, preserve_topology=True))
+                    simp_tol = 1.0 * max(1e-4, float(external_scale_factor))
+                    for sub_p in _extract_valid_polygons(poly):
+                        if _accept_polygon(sub_p):
+                            polys.append(sub_p.simplify(1.0, preserve_topology=True))
+                            polys.append(sub_p.simplify(simp_tol, preserve_topology=True))
                 except Exception:
                     continue
 
@@ -1326,18 +1407,14 @@ class PipetteSampler:
                 except Exception:
                     pass
 
-            # C. Extract individual polygons and filter micro-slivers
-            user_min_area = float(getattr(self.samples.get(cid), "min_area_px", 0.0))
-            thresh_area = max(25.0, user_min_area) if user_min_area > 0 else 25.0
+            # C. Extract individual polygons recursively (prevents GeometryCollection->MultiPolygon drops)
+            user_min_area = float(getattr(self.samples.get(cid), "min_area_px", 0.0)) * area_scale
+            default_floor = (15.0 if cid == "water" else 25.0) * area_scale
+            thresh_area = max(5.0 * area_scale, user_min_area) if user_min_area > 0 else default_floor
 
-            sub_polys: List[Polygon] = []
-            if isinstance(u, Polygon):
-                if u.is_valid and not u.is_empty and u.area >= thresh_area:
-                    sub_polys.append(u)
-            elif isinstance(u, (MultiPolygon, GeometryCollection)) or hasattr(u, "geoms"):
-                for g in u.geoms:
-                    if isinstance(g, Polygon) and g.is_valid and not g.is_empty and g.area >= thresh_area:
-                        sub_polys.append(g)
+            sub_polys: List[Polygon] = [
+                g for g in _extract_valid_polygons(u) if g.area >= thresh_area
+            ]
 
             clean_results[cid] = sub_polys
 
@@ -1348,6 +1425,10 @@ class PipetteSampler:
                     occupied_union = this_u
                 else:
                     occupied_union = unary_union([occupied_union, this_u])
+
+        if output_class_ids is not None:
+            allowed = set(output_class_ids)
+            return {k: v for k, v in clean_results.items() if k in allowed}
 
         return clean_results
 

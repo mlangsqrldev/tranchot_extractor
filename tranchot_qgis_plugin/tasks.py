@@ -471,7 +471,10 @@ class LandUseExtractionTask(QgsTask):
             features_list = []
             if self.pipette_sampler is not None:
                 polys_by_class = self.pipette_sampler.extract_competitive_polygons(
-                    image_rgb, active_class_ids=self.enabled_categories, closing_kernel_px=self.closing_kernel_px
+                    image_rgb,
+                    active_class_ids=None,
+                    closing_kernel_px=self.closing_kernel_px,
+                    output_class_ids=self.enabled_categories,
                 )
                 feat_id = 1
                 for cat, plist in polys_by_class.items():
@@ -561,15 +564,25 @@ class LandUseExtractionTask(QgsTask):
                         except Exception:
                             pass
 
-                    from shapely.geometry import MultiPolygon
-                    sub_geos = []
-                    if isinstance(geo_poly, Polygon):
-                        if geo_poly.is_valid and not geo_poly.is_empty and geo_poly.area >= (m2_per_px2 * 10.0):
-                            sub_geos.append(geo_poly)
-                    elif isinstance(geo_poly, MultiPolygon) or hasattr(geo_poly, "geoms"):
-                        for sub_g in geo_poly.geoms:
-                            if isinstance(sub_g, Polygon) and sub_g.is_valid and not sub_g.is_empty and sub_g.area >= (m2_per_px2 * 10.0):
-                                sub_geos.append(sub_g)
+                    from shapely.validation import make_valid
+
+                    def _flatten_polys(g):
+                        if g is None or g.is_empty:
+                            return []
+                        if isinstance(g, Polygon):
+                            if not g.is_valid:
+                                g = make_valid(g)
+                                if not isinstance(g, Polygon):
+                                    return _flatten_polys(g)
+                            return [g] if (not g.is_empty and g.area >= (m2_per_px2 * 5.0)) else []
+                        if hasattr(g, "geoms"):
+                            res = []
+                            for sg in g.geoms:
+                                res.extend(_flatten_polys(sg))
+                            return res
+                        return []
+
+                    sub_geos = _flatten_polys(geo_poly)
 
                     for g_item in sub_geos:
                         self.extracted_features.append({

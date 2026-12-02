@@ -225,12 +225,19 @@ class LandUseExtractor:
                         if not p_geom.is_valid:
                             p_geom = make_valid(p_geom)
                         if p_geom is not None and not p_geom.is_empty:
-                            if isinstance(p_geom, Polygon) and p_geom.area >= min_area_full_px:
-                                polys.append(p_geom.simplify(1.5, preserve_topology=True))
-                            elif hasattr(p_geom, 'geoms'):
-                                for g in p_geom.geoms:
-                                    if isinstance(g, Polygon) and g.area >= min_area_full_px:
-                                        polys.append(g.simplify(1.5, preserve_topology=True))
+                            def _flatten_lu(g):
+                                if g is None or g.is_empty:
+                                    return []
+                                if isinstance(g, Polygon):
+                                    return [g] if g.area >= min_area_full_px else []
+                                if hasattr(g, 'geoms'):
+                                    out = []
+                                    for sg in g.geoms:
+                                        out.extend(_flatten_lu(sg))
+                                    return out
+                                return []
+                            for g in _flatten_lu(p_geom):
+                                polys.append(g.simplify(1.5, preserve_topology=True))
             return polys
 
         min_forest_area = getattr(self.config, "min_forest_area_px", 400.0)

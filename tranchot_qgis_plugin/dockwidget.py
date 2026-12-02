@@ -5,6 +5,7 @@ Provides full parameter control, interactive ROI selection, and progress monitor
 
 from typing import Optional, List, Dict, Any, Tuple, Callable, Union
 import os
+import re
 import sys
 import shutil
 import tempfile
@@ -461,7 +462,7 @@ class TranchotDockWidget(QDockWidget):
         )
         self.spin_min_red, self.slider_min_red = add_slider_spin_row(
             param_layout, "🔴 Carmine Red: Lower Threshold (Min):", tt_min_red,
-            min_val=5, max_val=150, step=1, default_val=18, scale=1.0, decimals=0
+            min_val=5, max_val=150, step=1, default_val=24, scale=1.0, decimals=0
         )
 
         tt_max_red = (
@@ -477,13 +478,19 @@ class TranchotDockWidget(QDockWidget):
             min_val=30, max_val=255, step=2, default_val=255, scale=1.0, decimals=0
         )
 
-        # Cross-link sliders so Min <= Max always
-        self.slider_min_red.valueChanged.connect(
-            lambda v: self.slider_max_red.setValue(max(v, self.slider_max_red.value()))
-        )
-        self.slider_max_red.valueChanged.connect(
-            lambda v: self.slider_min_red.setValue(min(v, self.slider_min_red.value()))
-        )
+        # Cross-link sliders AND spinboxes so Min <= Max always
+        def _enforce_min_le_max_from_min(v):
+            if v > self.spin_max_red.value():
+                self.spin_max_red.setValue(int(v))
+
+        def _enforce_min_le_max_from_max(v):
+            if v < self.spin_min_red.value():
+                self.spin_min_red.setValue(int(v))
+
+        self.slider_min_red.valueChanged.connect(_enforce_min_le_max_from_min)
+        self.spin_min_red.valueChanged.connect(_enforce_min_le_max_from_min)
+        self.slider_max_red.valueChanged.connect(_enforce_min_le_max_from_max)
+        self.spin_max_red.valueChanged.connect(_enforce_min_le_max_from_max)
 
         # Compatibility aliases
         self.spin_sens = self.spin_min_red
@@ -506,7 +513,7 @@ class TranchotDockWidget(QDockWidget):
         )
         self.spin_thickness, self.slider_thickness = add_slider_spin_row(
             param_layout, "Minimum Wall Thickness (px):", tt_thick,
-            min_val=0.4, max_val=5.0, step=0.1, default_val=0.6, scale=10.0, decimals=1
+            min_val=0.4, max_val=5.0, step=0.1, default_val=1.5, scale=10.0, decimals=1
         )
 
         # 3. Min Area
@@ -521,7 +528,7 @@ class TranchotDockWidget(QDockWidget):
         )
         self.spin_min_area, self.slider_min_area = add_slider_spin_row(
             param_layout, "Minimum Building Area (px):", tt_area,
-            min_val=2, max_val=200, step=1, default_val=5, scale=1.0, decimals=0
+            min_val=2, max_val=200, step=1, default_val=15, scale=1.0, decimals=0
         )
 
         # Separator line
@@ -601,14 +608,20 @@ class TranchotDockWidget(QDockWidget):
         btn_box.addWidget(self.btn_clear_lu_roi)
         roi_layout.addLayout(btn_box)
 
-        # Scope Radio Buttons
+        # Scope Radio Buttons (invalidate cached crop whenever scope changes)
         scope_box = QHBoxLayout()
         self.rb_lu_roi = QRadioButton("Drawn Area (ROI)", checked=True)
         self.rb_lu_view = QRadioButton("Current View")
         self.rb_lu_sheet = QRadioButton("Full Map Sheet")
-        self.rb_lu_roi.toggled.connect(self._trigger_lu_preview_update)
-        self.rb_lu_view.toggled.connect(self._trigger_lu_preview_update)
-        self.rb_lu_sheet.toggled.connect(self._trigger_lu_preview_update)
+
+        def _on_lu_scope_changed(checked):
+            if checked:
+                self.cached_lu_roi_rgb = None
+                self._trigger_lu_preview_update()
+
+        self.rb_lu_roi.toggled.connect(_on_lu_scope_changed)
+        self.rb_lu_view.toggled.connect(_on_lu_scope_changed)
+        self.rb_lu_sheet.toggled.connect(_on_lu_scope_changed)
         scope_box.addWidget(self.rb_lu_roi)
         scope_box.addWidget(self.rb_lu_view)
         scope_box.addWidget(self.rb_lu_sheet)
@@ -1886,6 +1899,7 @@ class TranchotDockWidget(QDockWidget):
                     'style': 'solid',
                     'style_border': 'solid'
                 })
+                vl.setRenderer(QgsSingleSymbolRenderer(symbol))
                 # Register layer in project without default tree insertion, then insert at very top
                 QgsProject.instance().addMapLayer(vl, False)
                 QgsProject.instance().layerTreeRoot().insertLayer(0, vl)
@@ -2017,19 +2031,137 @@ class TranchotDockWidget(QDockWidget):
             self.canvas.refresh()
             self.status_lbl.setText("View: Original (Aged paper) active.")
 
+    def _resolve_raster_for_gdal(self, layer: QgsRasterLayer) -> Tuple[Optional[str], bool]:
+        """
+        Resolves a QgsRasterLayer into a GDAL-readable source path.
+        Returns (raster_path, is_temp_render).
+        Supports:
+        1. Local GeoTIFF / raster files (including URIs with '|...' suffixes)
+        2. GDAL virtual/container URIs (GPKG:, /vsizip/, VRT, etc.)
+        3. Remote/WMS/XYZ/WCS layers by rendering the current map view extent to a temporary GeoTIFF.
+        """
+        uri = layer.dataProvider().dataSourceUri() if (layer and layer.dataProvider()) else ""
+        provider = layer.providerType() if layer else ""
+
+        # 1. Direct local file or stripped '|...' suffix
+        if uri:
+            if os.path.exists(uri):
+                return uri, False
+            if "|" in uri:
+                base_uri = uri.split("|", 1)[0]
+                if os.path.exists(base_uri):
+                    return base_uri, False
+
+        # 2. GDAL-native URI (e.g. GPKG:..., /vsizip/..., /vsicurl/...)
+        if uri and provider == "gdal":
+            try:
+                ds_test = gdal.Open(uri, gdal.GA_ReadOnly)
+                if ds_test is not None:
+                    ds_test = None
+                    return uri, False
+            except Exception:
+                pass
+
+        # 3. Remote / non-GDAL raster (WMS, WMTS, XYZ, WCS, ArcGIS, etc.) -> render current canvas view
+        if provider and provider != "gdal":
+            try:
+                from qgis.PyQt.QtCore import QSize
+                from qgis.PyQt.QtGui import QImage
+                from qgis.core import QgsMapSettings, QgsMapRendererSequentialJob
+
+                extent = self.canvas.extent()
+                if extent.isEmpty():
+                    extent = layer.extent()
+                if extent.isEmpty():
+                    return None, False
+
+                canvas_size = self.canvas.size()
+                w = max(512, min(2048, canvas_size.width() if canvas_size.width() > 0 else 1024))
+                h = max(512, min(2048, canvas_size.height() if canvas_size.height() > 0 else 1024))
+
+                ms = QgsMapSettings()
+                ms.setLayers([layer])
+                crs = self.canvas.mapSettings().destinationCrs()
+                if not crs.isValid():
+                    crs = layer.crs()
+                ms.setDestinationCrs(crs)
+                ms.setExtent(extent)
+                ms.setOutputSize(QSize(w, h))
+                ms.setBackgroundColor(QColor(255, 255, 255, 0))
+
+                self.status_lbl.setText(f"Rendering current view of {provider.upper()} layer for normalization...")
+
+                job = QgsMapRendererSequentialJob(ms)
+                job.start()
+                job.waitForFinished()
+                qimg = job.renderedImage()
+                if qimg is None or qimg.isNull() or qimg.width() <= 0 or qimg.height() <= 0:
+                    return None, False
+
+                cache_dir = os.path.join(tempfile.gettempdir(), "tranchot_norm_cache")
+                os.makedirs(cache_dir, exist_ok=True)
+                safe_name = re.sub(r'[^A-Za-z0-9_-]+', '_', layer.name())[:48] or "remote_raster"
+                stamp = f"{os.getpid()}_{int(time.time())}"
+                tmp_png = os.path.join(cache_dir, f"{safe_name}_view_{stamp}.png")
+                rendered_tif = os.path.join(cache_dir, f"{safe_name}_view_{stamp}.tif")
+
+                if not qimg.save(tmp_png, "PNG"):
+                    return None, False
+
+                import cv2
+                bgra = cv2.imread(tmp_png, cv2.IMREAD_UNCHANGED)
+                try:
+                    os.remove(tmp_png)
+                except OSError:
+                    pass
+                if bgra is None or bgra.ndim < 2:
+                    return None, False
+
+                if bgra.ndim == 2:
+                    rgba = cv2.cvtColor(bgra, cv2.COLOR_GRAY2RGBA)
+                elif bgra.shape[2] == 3:
+                    rgba = cv2.cvtColor(bgra, cv2.COLOR_BGR2RGBA)
+                else:
+                    rgba = cv2.cvtColor(bgra, cv2.COLOR_BGRA2RGBA)
+
+                driver = gdal.GetDriverByName("GTiff")
+                out_ds = driver.Create(rendered_tif, rgba.shape[1], rgba.shape[0], 4, gdal.GDT_Byte)
+                px_w = extent.width() / rgba.shape[1]
+                px_h = -extent.height() / rgba.shape[0]
+                out_ds.SetGeoTransform((extent.xMinimum(), px_w, 0.0, extent.yMaximum(), 0.0, px_h))
+                if crs.isValid():
+                    out_ds.SetProjection(crs.toWkt())
+                for b_idx in range(4):
+                    out_ds.GetRasterBand(b_idx + 1).WriteArray(rgba[:, :, b_idx])
+                out_ds.FlushCache()
+                out_ds = None
+                return rendered_tif, True
+            except Exception as e:
+                QgsMessageLog.logMessage(f"Remote raster render failed: {e}", "Tranchot", Qgis.Warning)
+                return None, False
+
+        return None, False
+
     def _create_global_normalized_layer(self, layer: QgsRasterLayer):
         """Creates and displays the global normalized raster layer for the active map sheet."""
         if ColorEnhancer is None:
             self.status_lbl.setText("ColorEnhancer module not available.")
+            self.btn_view_orig.setChecked(True)
+            self.btn_view_norm.setChecked(False)
             return
 
-        raster_path = layer.dataProvider().dataSourceUri()
-        if not os.path.exists(raster_path):
-            self.status_lbl.setText("Raster file not found.")
+        raster_path, is_temp_render = self._resolve_raster_for_gdal(layer)
+        if not raster_path:
+            uri = layer.dataProvider().dataSourceUri() if (layer and layer.dataProvider()) else ""
+            prov = layer.providerType() if layer else "unknown"
+            self.status_lbl.setText(f"Raster file not found ({prov}): {os.path.basename(uri) or uri[:60]}")
+            self.btn_view_orig.setChecked(True)
+            self.btn_view_norm.setChecked(False)
             return
 
         norm_layer_name = f"🎨 {layer.name()} (Normalized)"
-        base_name = os.path.splitext(os.path.basename(raster_path))[0]
+        raw_base = os.path.splitext(os.path.basename(raster_path))[0] if os.path.exists(raster_path) else layer.name()
+        base_name = re.sub(r'[^A-Za-z0-9_-]+', '_', raw_base)[:64] or "map_sheet"
         cache_dir = os.path.join(tempfile.gettempdir(), "tranchot_norm_cache")
         os.makedirs(cache_dir, exist_ok=True)
         cached_file = os.path.join(cache_dir, f"{base_name}_norm.tif")
@@ -2483,6 +2615,7 @@ class TranchotDockWidget(QDockWidget):
             eff_px_h = px_h * (float(win_h) / float(buf_h))
             self.cached_lu_sub_origin = (x_origin + x_off * px_w, y_origin + y_off * px_h)
             self.cached_lu_px_size = (eff_px_w, eff_px_h)
+            self.cached_lu_scale = float(buf_w) / float(win_w)
 
     def _activate_lu_stamp_tool(self):
         """Activates multi-stamp pipette tool for land use nuances."""
@@ -2927,8 +3060,13 @@ class TranchotDockWidget(QDockWidget):
                 s.texture_weight = tex_w_val
 
         try:
+            cache_scale = float(getattr(self, "cached_lu_scale", 1.0))
             polys_by_class = self.pipette_sampler.extract_competitive_polygons(
-                image_rgb, active_class_ids=enabled_cats, closing_kernel_px=closing_val
+                image_rgb,
+                active_class_ids=None,
+                closing_kernel_px=closing_val,
+                external_scale_factor=cache_scale,
+                output_class_ids=enabled_cats,
             )
         except Exception as e:
             self.status_lbl.setText(f"Preview error: {e}")
@@ -3008,6 +3146,8 @@ class TranchotDockWidget(QDockWidget):
                     geom_qgs = QgsGeometry.fromPolygonXY([pts_ext] + pts_holes)
                     if not geom_qgs.isGeosValid():
                         geom_qgs = geom_qgs.makeValid()
+                    if geom_qgs.isEmpty() or geom_qgs.type() != QgsWkbTypes.PolygonGeometry:
+                        continue
 
                     f = QgsFeature(vl_prev.fields())
                     f.setGeometry(geom_qgs)

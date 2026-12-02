@@ -63,38 +63,11 @@ class TranchotPlugin:
             self.dockwidget = None
 
     def run(self):
-        """Toggles or displays the Tranchot dock widget panel with hot-reloading."""
-        import sys
-        import importlib
-
-        # Deactivate any map tools from existing dockwidget first
-        if self.dockwidget is not None:
-            try:
-                self.dockwidget.deactivate_all_map_tools()
-                self.iface.removeDockWidget(self.dockwidget)
-                self.dockwidget.deleteLater()
-            except Exception:
-                pass
-            self.dockwidget = None
-
-        # Dynamically reload related submodules so on-disk code updates take effect immediately
-        plugin_pkg = __package__ or "tranchot_qgis"
-        for mod_name in list(sys.modules.keys()):
-            if (
-                mod_name.startswith(f"{plugin_pkg}.")
-                or mod_name.startswith("tranchot_extractor.")
-            ):
-                try:
-                    importlib.reload(sys.modules[mod_name])
-                except Exception:
-                    pass
-
-        # Re-import fresh TranchotDockWidget class
-        from .dockwidget import TranchotDockWidget
-
-        self.dockwidget = TranchotDockWidget(self.iface, self.iface.mainWindow())
-        self.dockwidget.closingPlugin.connect(self._on_dockwidget_closed)
-        self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dockwidget)
+        """Displays or raises the HistMap Extractor dock widget panel safely (Qt5/Qt6)."""
+        if self.dockwidget is None:
+            self.dockwidget = TranchotDockWidget(self.iface, self.iface.mainWindow())
+            self.dockwidget.closingPlugin.connect(self._on_dockwidget_closed)
+            self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dockwidget)
 
         self.dockwidget.show()
         self.dockwidget.raise_()

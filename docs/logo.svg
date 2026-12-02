@@ -1,122 +1,64 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1B2D42"/>
-      <stop offset="100%" stop-color="#0E1823"/>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#162436"/>
+      <stop offset="100%" stop-color="#0B131E"/>
     </linearGradient>
-    <linearGradient id="brassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F0CA74"/>
-      <stop offset="50%" stop-color="#C99B3B"/>
-      <stop offset="100%" stop-color="#9A7225"/>
+    <linearGradient id="parchment" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F7F0E2"/>
+      <stop offset="100%" stop-color="#E4D6B8"/>
     </linearGradient>
-    <radialGradient id="parchmentGrad" cx="42%" cy="38%" r="65%">
-      <stop offset="0%" stop-color="#FAF4E4"/>
-      <stop offset="72%" stop-color="#EFE4C8"/>
-      <stop offset="100%" stop-color="#DFCEAA"/>
-    </radialGradient>
-    <linearGradient id="riverGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#3E88CC"/>
-      <stop offset="100%" stop-color="#1D5591"/>
+    <linearGradient id="forest" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#48A868"/>
+      <stop offset="100%" stop-color="#256B45"/>
     </linearGradient>
-    <linearGradient id="forestGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#4C9656"/>
-      <stop offset="100%" stop-color="#2C6935"/>
+    <linearGradient id="river" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4CA3E8"/>
+      <stop offset="100%" stop-color="#1E5CA0"/>
     </linearGradient>
-    <linearGradient id="carmineGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#DF3F3F"/>
-      <stop offset="100%" stop-color="#A82222"/>
+    <linearGradient id="carmine" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EA4343"/>
+      <stop offset="100%" stop-color="#B82525"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE082"/>
+      <stop offset="100%" stop-color="#D99B26"/>
     </linearGradient>
   </defs>
 
-  <!-- Outer Rounded Badge -->
-  <rect x="24" y="24" width="464" height="464" rx="96" fill="url(#bgGrad)" stroke="url(#brassGrad)" stroke-width="10"/>
+  <!-- Minimal Dark Slate Rounded Square -->
+  <rect x="20" y="20" width="472" height="472" rx="108" fill="url(#bg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="104" fill="none" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="3"/>
 
-  <!-- Subtle Compass Tick Marks on Navy Ring -->
-  <g stroke="#D4A64A" stroke-opacity="0.65" stroke-width="3.5" stroke-linecap="round">
-    <line x1="256" y1="452" x2="256" y2="468"/>
-    <line x1="44" y1="256" x2="60" y2="256"/>
-    <line x1="452" y1="256" x2="468" y2="256"/>
-    <line x1="106" y1="106" x2="119" y2="119"/>
-    <line x1="393" y1="119" x2="406" y2="106"/>
-    <line x1="106" y1="406" x2="119" y2="393"/>
-    <line x1="393" y1="393" x2="406" y2="406"/>
-  </g>
+  <!-- Unified Tilted Abstract Map Tile (-10 deg) -->
+  <g transform="translate(256, 256) rotate(-10)">
+    <!-- Base Parchment Tile -->
+    <rect x="-150" y="-150" width="300" height="300" rx="36" fill="url(#parchment)"/>
 
-  <!-- North Pointer Accent -->
-  <polygon points="256,35 267,58 245,58" fill="#F0CA74"/>
+    <!-- Abstract Forest Block (Flush with Bottom-Left Corner) -->
+    <path d="M -150 48 L -8 48 L -46 150 L -114 150 Q -150 150 -150 114 Z" fill="url(#forest)"/>
 
-  <!-- Parchment Map Medallion -->
-  <circle cx="256" cy="256" r="184" fill="url(#parchmentGrad)"/>
+    <!-- Abstract Prussian-Blue River Ribbon (Flush Left-to-Right) -->
+    <path d="M -150 30 C -60 -20, 35 66, 150 4 L 150 54 C 35 116, -60 30, -150 80 Z" fill="url(#river)"/>
 
-  <!-- Fine Graticule Lines Strictly Inside r=182 Circle -->
-  <g stroke="#8C7B5B" stroke-opacity="0.22" stroke-width="2">
-    <line x1="108" y1="150" x2="404" y2="150"/>
-    <line x1="74" y1="256" x2="438" y2="256"/>
-    <line x1="108" y1="362" x2="404" y2="362"/>
-    <line x1="150" y1="108" x2="150" y2="404"/>
-    <line x1="256" y1="74" x2="256" y2="438"/>
-    <line x1="362" y1="108" x2="362" y2="404"/>
-  </g>
+    <!-- Abstract Carmine Hollow Square (Vierkanthof / Extraction Frame) -->
+    <g transform="translate(36, -34)">
+      <path fill-rule="evenodd"
+            d="M -78,-78 L 78,-78 L 78,78 L -78,78 Z M -34,-34 L 34,-34 L 34,34 L -34,34 Z"
+            fill="url(#carmine)"/>
 
-  <!-- Meadow / Valley Wash Strictly Inside Circle -->
-  <path d="M 75 282 Q 155 232, 232 262 T 436 226 A 182 182 0 0 1 428 312 Q 318 345, 212 318 T 86 328 A 182 182 0 0 1 75 282 Z"
-        fill="#8EC3A7" fill-opacity="0.48"/>
+      <!-- Pixel-Exact Golden Vector Extraction Outline -->
+      <rect x="-78" y="-78" width="156" height="156" fill="none" stroke="url(#gold)" stroke-width="7"/>
+      <line x1="-142" y1="-78" x2="-78" y2="-78" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>
 
-  <!-- Forest Canopy Polygon Strictly Following Bottom-Left Arc of Circle -->
-  <path d="M 88 332 Q 152 308, 206 340 Q 252 368, 268 438 A 182 182 0 0 1 88 332 Z"
-        fill="url(#forestGrad)" stroke="#1E4D26" stroke-width="3"/>
-  <!-- Cartographic Tree Dots -->
-  <g fill="#1B4722" fill-opacity="0.45">
-    <circle cx="136" cy="364" r="5"/>
-    <circle cx="168" cy="354" r="5"/>
-    <circle cx="198" cy="368" r="5"/>
-    <circle cx="162" cy="392" r="5"/>
-    <circle cx="195" cy="398" r="5"/>
-    <circle cx="228" cy="392" r="5"/>
-    <circle cx="234" cy="418" r="4.5"/>
-  </g>
-
-  <!-- Winding Prussian-Blue River Strictly Meeting Circle Perimeter -->
-  <path d="M 76 290 C 148 248, 206 312, 286 270 C 344 239, 390 214, 437 228 A 182 182 0 0 1 438 265 C 392 254, 352 278, 294 308 C 210 352, 150 288, 84 326 A 182 182 0 0 1 76 290 Z"
-        fill="url(#riverGrad)" stroke="#153E6B" stroke-width="3"/>
-  <!-- River Highlight Sheen -->
-  <path d="M 86 304 C 152 264, 208 328, 290 285 C 346 256, 392 232, 434 244"
-        fill="none" stroke="#85C1E9" stroke-width="3" stroke-opacity="0.6" stroke-linecap="round"/>
-
-  <!-- Historical Road Line (Sepia) Strictly Inside Circle -->
-  <path d="M 142 114 Q 186 168, 214 218" fill="none" stroke="#7A5C3E" stroke-width="4.5" stroke-dasharray="9 6" stroke-opacity="0.7"/>
-
-  <!-- Smaller Historical Houses (Left-Top) -->
-  <polygon points="122,168 164,152 174,178 132,194" fill="url(#carmineGrad)" stroke="#751515" stroke-width="3"/>
-  <polygon points="148,214 186,200 196,224 158,238" fill="url(#carmineGrad)" stroke="#751515" stroke-width="3"/>
-
-  <!-- Subtle Vectorization Scan Line Inside Circle -->
-  <line x1="208" y1="82" x2="308" y2="428" stroke="#FFD166" stroke-width="2.5" stroke-opacity="0.55" stroke-dasharray="9 7"/>
-
-  <!-- HERO MOTIF: Rhenish Vierkanthof (Carmine Red Courtyard Farmstead with Hollow Courtyard) -->
-  <g transform="translate(284, 174) rotate(-14)">
-    <!-- Outer Building Footprint with Hollow Courtyard (evenodd) -->
-    <path fill-rule="evenodd"
-          d="M -60,-46 L 60,-46 L 60,46 L -60,46 Z M -28,-18 L 28,-18 L 28,18 L -28,18 Z"
-          fill="url(#carmineGrad)" stroke="#751515" stroke-width="3.5" stroke-linejoin="miter"/>
-
-    <!-- Crisp GIS Vector Selection Outline -->
-    <rect x="-60" y="-46" width="120" height="92" fill="none" stroke="#FFD166" stroke-width="3.5"/>
-    <rect x="-28" y="-18" width="56" height="36" fill="none" stroke="#FFD166" stroke-width="2.5" stroke-dasharray="6 4"/>
-
-    <!-- Glowing Vector Vertices (Nodes) -->
-    <g fill="#FFF9E6" stroke="#D98A1A" stroke-width="3">
-      <circle cx="-60" cy="-46" r="7"/>
-      <circle cx="60" cy="-46" r="7"/>
-      <circle cx="60" cy="46" r="7"/>
-      <circle cx="-60" cy="46" r="7"/>
-      <circle cx="-28" cy="-18" r="4.5"/>
-      <circle cx="28" cy="-18" r="4.5"/>
-      <circle cx="28" cy="18" r="4.5"/>
-      <circle cx="-28" cy="18" r="4.5"/>
+      <!-- Crisp Vector Nodes -->
+      <g fill="#FFF9E6" stroke="#D99B26" stroke-width="6">
+        <circle cx="-78" cy="-78" r="13"/>
+        <circle cx="78" cy="-78" r="13"/>
+        <circle cx="78" cy="78" r="13"/>
+        <circle cx="-78" cy="78" r="13"/>
+        <circle cx="-142" cy="-78" r="9"/>
+      </g>
     </g>
   </g>
-
-  <!-- Crisp Inner Medallion Brass Ring -->
-  <circle cx="256" cy="256" r="184" fill="none" stroke="url(#brassGrad)" stroke-width="9"/>
 </svg>

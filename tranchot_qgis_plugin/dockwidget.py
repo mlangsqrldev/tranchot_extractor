@@ -86,16 +86,16 @@ from .tasks import BuildingExtractionTask, LandUseExtractionTask, TextExtraction
 # 1. Directly from the Python environment (if installed via `pip install -e .`)
 # 2. Relative to the plugin repository directory (symlinked or standalone)
 # -----------------------------------------------------------------------------
-_plugin_dir = os.path.dirname(os.path.abspath(__file__))
+_plugin_dir = os.path.dirname(os.path.realpath(__file__))
 _candidate_backend_dirs = [
     os.path.abspath(os.path.join(_plugin_dir, "..")),
-    os.path.abspath(os.path.join(_plugin_dir, "..", "tranchot_extractor")),
     os.path.abspath(os.path.join(_plugin_dir, "..", "..")),
 ]
 for _candidate in _candidate_backend_dirs:
-    if os.path.isdir(_candidate) and _candidate not in sys.path:
-        if os.path.exists(os.path.join(_candidate, "tranchot_extractor")) or os.path.exists(os.path.join(_candidate, "config.py")):
+    if os.path.isfile(os.path.join(_candidate, "tranchot_extractor", "__init__.py")):
+        if _candidate not in sys.path:
             sys.path.insert(0, _candidate)
+        break
 
 try:
     from tranchot_extractor.config import BuildingConfig, RoadConfig, LandUseConfig, TextConfig
@@ -3108,10 +3108,10 @@ class TranchotDockWidget(QDockWidget):
                 box.setWindowTitle("No Area Polygon Set")
                 box.setText("No specific boundary polygon has been drawn yet.")
                 box.setInformativeText("Which area would you like to extract?")
-                btn_canvas = box.addButton("Current Map View Extent", QMessageBox.ActionRole)
-                btn_full = box.addButton("Full Map Sheet", QMessageBox.ActionRole)
-                btn_cancel = box.addButton(QMessageBox.Cancel)
-                box.exec_()
+                btn_canvas = box.addButton("Current Map View Extent", QMessageBox.ButtonRole.ActionRole)
+                btn_full = box.addButton("Full Map Sheet", QMessageBox.ButtonRole.ActionRole)
+                btn_cancel = box.addButton(QMessageBox.StandardButton.Cancel)
+                box.exec()
 
                 clicked = box.clickedButton()
                 if clicked == btn_canvas:

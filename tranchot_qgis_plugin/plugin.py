@@ -77,9 +77,13 @@ class TranchotPlugin:
                 pass
             self.dockwidget = None
 
-        # Dynamically reload all related modules so on-disk code and translation updates take effect immediately
+        # Dynamically reload related submodules so on-disk code updates take effect immediately
+        plugin_pkg = __package__ or "tranchot_qgis"
         for mod_name in list(sys.modules.keys()):
-            if mod_name.startswith("tranchot_qgis_plugin") or mod_name.startswith("tranchot_extractor"):
+            if (
+                mod_name.startswith(f"{plugin_pkg}.")
+                or mod_name.startswith("tranchot_extractor.")
+            ):
                 try:
                     importlib.reload(sys.modules[mod_name])
                 except Exception:

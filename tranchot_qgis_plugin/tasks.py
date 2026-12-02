@@ -36,16 +36,16 @@ from qgis.core import (
 import sys
 import os
 
-_plugin_dir = os.path.dirname(os.path.abspath(__file__))
+_plugin_dir = os.path.dirname(os.path.realpath(__file__))
 _candidate_backend_dirs = [
     os.path.abspath(os.path.join(_plugin_dir, "..")),
-    os.path.abspath(os.path.join(_plugin_dir, "..", "tranchot_extractor")),
     os.path.abspath(os.path.join(_plugin_dir, "..", "..")),
 ]
 for _candidate in _candidate_backend_dirs:
-    if os.path.isdir(_candidate) and _candidate not in sys.path:
-        if os.path.exists(os.path.join(_candidate, "tranchot_extractor")) or os.path.exists(os.path.join(_candidate, "config.py")):
+    if os.path.isfile(os.path.join(_candidate, "tranchot_extractor", "__init__.py")):
+        if _candidate not in sys.path:
             sys.path.insert(0, _candidate)
+        break
 
 from tranchot_extractor.config import BuildingConfig, LandUseConfig, TextConfig
 from tranchot_extractor.extractors.building_extractor import BuildingExtractor, BuildingExtractionResult

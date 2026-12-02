@@ -1,4 +1,4 @@
-# 🗺️ HistMap Extractor – QGIS 3 Plugin
+# 🗺️ HistMap Extractor – QGIS 4 Plugin
 
 > **AI- & Computer-Vision-basierte Vektorisierung historischer Kartenblätter (Tranchot & von Müffling 1803–1820, Preußische Uraufnahme, etc.) direkt in QGIS.**  
 > Entwickelt am **Bonn Center for Digital Humanities (BCDH)**, Universität Bonn.
@@ -74,7 +74,7 @@ python install_to_qgis.py
 ```
 
 Das Skript:
-1. Erkennt das aktive QGIS-Profilverzeichnis unter Windows (`%APPDATA%/QGIS/QGIS3/profiles/default/python/plugins`), Linux oder macOS.
+1. Erkennt das aktive QGIS-4-Profilverzeichnis unter Windows (`%APPDATA%/QGIS/QGIS4/profiles/default/python/plugins`), Linux oder macOS.
 2. Erstellt eine symbolische Verknüpfung (`mklink /J` bzw. `os.symlink`) auf den Ordner `tranchot_qgis_plugin`.
 3. Prüft, ob benötigte Python-Pakete (`opencv-python`, `shapely`, `numpy`) in der QGIS-Python-Umgebung installiert sind.
 

@@ -14,7 +14,7 @@
 ## Inhaltsverzeichnis
 
 1. [Wofür ist der HistMap Extractor gedacht?](#1-wofür-ist-der-histmap-extractor-gedacht)
-2. [Installation & Einrichtung in QGIS 3 und QGIS 4](#2-installation--einrichtung-in-qgis-3-und-qgis-4)
+2. [Installation & Einrichtung in QGIS 4](#2-installation--einrichtung-in-qgis-4)
 3. [Vorbereitung: Kartenblatt laden & optional entgilben](#3-vorbereitung-kartenblatt-laden--optional-entgilben)
 4. [Arbeitsablauf 1: Siedlungen, Gebäude & Hofanlagen vektorisieren](#4-arbeitsablauf-1-siedlungen-gebäude--hofanlagen-vektorisieren)
 5. [Arbeitsablauf 2: Kulturlandschaft & Landnutzung extrahieren](#5-arbeitsablauf-2-kulturlandschaft--landnutzung-extrahieren)
@@ -38,10 +38,10 @@ Typische Forschungsfragen, die das Werkzeug beschleunigt:
 
 ---
 
-## 2. Installation & Einrichtung in QGIS 3 und QGIS 4
+## 2. Installation & Einrichtung in QGIS 4
 
 ### Voraussetzungen
-- **QGIS 3.28+** oder **QGIS 4.x** (getestet mit QGIS 3.42 und QGIS 4.2.3)
+- **QGIS 4.x** (getestet mit QGIS 4.2.3 / Qt 6)
 - Georeferenzierte historische Kartenblätter als **lokales GeoTIFF** (z. B. `EPSG:25832`)
 
 ### Schritt-für-Schritt-Installation
@@ -49,7 +49,7 @@ Typische Forschungsfragen, die das Werkzeug beschleunigt:
    ```powershell
    python install_to_qgis.py
    ```
-   Das Skript verknüpft das Plugin automatisch in Ihren QGIS-Profilen (`QGIS4` und `QGIS3`) und registriert die benötigte Python-Bibliothek.
+   Das Skript verknüpft das Plugin automatisch in Ihrem QGIS-4-Profil (`%APPDATA%\QGIS\QGIS4\profiles\default\python\plugins`) und registriert die benötigte Python-Bibliothek.
 2. **Starten Sie QGIS neu.**
 3. Öffnen Sie im Menü **Erweiterungen → Erweiterungen verwalten und installieren → Installiert** und setzen Sie den Haken bei **HistMap Extractor**.
 4. Klicken Sie in der Werkzeugleiste auf das **HistMap Extractor**-Icon (oder Menü **Raster → HistMap Extractor**). Das Bedienpanel öffnet sich rechts als andockbares Fenster.

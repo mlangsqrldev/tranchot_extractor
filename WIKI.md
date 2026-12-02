@@ -5,7 +5,7 @@
 <h1 align="center">📚 HistMap / Tranchot Extractor — Technical Wiki & Architecture</h1>
 
 <p align="center">
-  <strong>AI- & Computer-Vision-basierte Vektorisierung historischer Kartenwerke (Tranchot & von Müffling 1803–1820, Preußische Uraufnahme u. a.) direkt in QGIS 3 & QGIS 4</strong><br/>
+  <strong>AI- & Computer-Vision-basierte Vektorisierung historischer Kartenwerke (Tranchot & von Müffling 1803–1820, Preußische Uraufnahme u. a.) direkt in QGIS 4</strong><br/>
   Entwickelt am <strong>Bonn Center for Digital Humanities (BCDH)</strong>, Universität Bonn
 </p>
 
@@ -15,7 +15,7 @@
 
 1. [Historischer & Kartografischer Kontext](#1-historischer--kartografischer-kontext)
 2. [Systemarchitektur & Datenfluss](#2-systemarchitektur--datenfluss)
-3. [QGIS 3 & QGIS 4 Plugin-Architektur](#3-qgis-3--qgis-4-plugin-architektur)
+3. [QGIS 4 Plugin-Architektur](#3-qgis-4-plugin-architektur)
 4. [Gebäude- & Hofextraktion (`BuildingExtractor`)](#4-gebäude--hofextraktion-buildingextractor)
 5. [Kompetitive Landnutzungsklassifikation (`PipetteSampler`)](#5-kompetitive-landnutzungsklassifikation-pipettesampler)
 6. [Farbraumnormalisierung & Entgilbung (`ColorEnhancer`)](#6-farbraumnormalisierung--entgilbung-colorenhancer)
@@ -99,10 +99,10 @@ flowchart LR
 tranchot_extractor/
 ├── docs/
 │   └── logo.png                      # Projekt-Logo (BCDH / HistMap Extractor)
-├── tranchot_qgis_plugin/             # Natives QGIS 3 & QGIS 4 Plugin
+├── tranchot_qgis_plugin/             # Natives QGIS 4 Plugin (Qt 6 / PyQt6)
 │   ├── __init__.py                   # QGIS Entry Point (classFactory) + SafeStream-Guard
-│   ├── metadata.txt                  # Plugin-Metadaten (QGIS 3.28 – 4.99)
-│   ├── plugin.py                     # Toolbar, Menüs, Qt5/Qt6-sicherer Lifecycle
+│   ├── metadata.txt                  # Plugin-Metadaten (QGIS 4.0 – 4.99)
+│   ├── plugin.py                     # Toolbar, Menüs, Qt6-sicherer Lifecycle
 │   ├── dockwidget.py                 # Hauptpanel (4 Tabs, Live-Preview, Map Tools)
 │   ├── map_tools.py                  # ROI-Polygon, Pipette, Gazetteer-Pick, Stempel-Tools
 │   ├── tasks.py                      # Asynchrone QgsTask-Worker (Building, LandUse, Text)
@@ -121,18 +121,18 @@ tranchot_extractor/
 │       ├── landuse_extractor.py      # Standalone Landnutzungs-Fallback
 │       ├── road_extractor.py         # Wegenetz-Extraktion
 │       └── text_extractor.py         # Toponym-OCR
-├── install_to_qgis.py                # Auto-Linker (Directory Junction) für QGIS 4 & QGIS 3
+├── install_to_qgis.py                # Auto-Linker (Directory Junction) für QGIS 4
 ├── WIKI.md                           # Diese technische Dokumentation
 └── HANDBUCH.md                       # Praxis-Handbuch für Historiker:innen
 ```
 
 ---
 
-## 3. QGIS 3 & QGIS 4 Plugin-Architektur
+## 3. QGIS 4 Plugin-Architektur
 
-Das Plugin ist vollständig kompatibel mit **QGIS 3.28+ (PyQt5 / Qt 5.15)** und **QGIS 4.x (PyQt6 / Qt 6.11)**:
+Das Plugin ist nativ für **QGIS 4 (PyQt6 / Qt 6)** ausgelegt:
 
-- **Scoped Qt6-Enums:** Alle Qt-Enums nutzen die explizite Scoped-Syntax (`Qt.DockWidgetArea.RightDockWidgetArea`, `QMessageBox.ButtonRole.ActionRole`, `box.exec()`), die in PyQt5 ≥ 5.15 und PyQt6 identisch funktioniert.
+- **Scoped Qt6-Enums:** Alle Qt-Enums nutzen die explizite Qt6-Syntax (`Qt.DockWidgetArea.RightDockWidgetArea`, `QMessageBox.ButtonRole.ActionRole`, `box.exec()`).
 - **Sichere Pfad-Auflösung über Windows-Junctions:** `dockwidget.py` und `tasks.py` lösen den Backend-Pfad über `os.path.realpath(__file__)` auf und prüfen gezielt auf `tranchot_extractor/__init__.py`, sodass symbolische Links/Junctions niemals durch Nachbarordner überschattet werden.
 - **Qt6-sicherer Plugin-Lifecycle:** `plugin.py` nutzt kein unsicheres In-Place-`importlib.reload` auf laufenden `QDockWidget`-Instanzen (vermeidet `Access violation - no RTTI data` unter PyQt6/SIP).
 - **Non-blocking Threading:** Schwere Extraktionen laufen als `QgsTask` (`BuildingExtractionTask`, `LandUseExtractionTask`, `TextExtractionTask`) im Hintergrundthread; QGIS-Layer werden erst thread-sicher im Hauptthread (`finished()`) erzeugt.
@@ -224,11 +224,11 @@ Historische Kartenblätter weisen starke lokale Vergilbung (Papieralterung) auf.
 
 ## 9. Entwicklung, Installation & Qualitätssicherung
 
-### Live-Installation in QGIS 3 & QGIS 4
+### Live-Installation in QGIS 4
 ```powershell
 python install_to_qgis.py
 ```
-Das Skript erstellt automatisch eine **Directory Junction** (`tranchot_qgis`) in allen gefundenen QGIS-3- und QGIS-4-Profilen und registriert `tranchot_extractor` per `pip install --user --no-deps -e .` in den jeweiligen QGIS-Python-Umgebungen.
+Das Skript erstellt automatisch eine **Directory Junction** (`tranchot_qgis`) im aktiven QGIS-4-Profil und registriert `tranchot_extractor` per `pip install --user --no-deps -e .` in der QGIS-4-Python-Umgebung.
 
 ### Abhängigkeiten (in QGIS Python)
 - **Kern (Gebäude & Landnutzung):** `numpy`, `opencv-python`, `shapely`, `scipy`, `scikit-image`, `geopandas`, `osgeo.gdal`

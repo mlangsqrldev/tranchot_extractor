@@ -4,7 +4,7 @@
 
 # 🗺️ Tranchot / HistMap Extractor: AI-Powered Historical Cartography Vectorization Engine
 
-[![QGIS](https://img.shields.io/badge/QGIS-3.28%2B%20%7C%204.x-589632.svg)](https://qgis.org/)
+[![QGIS](https://img.shields.io/badge/QGIS-4.x%20(Qt6)-589632.svg)](https://qgis.org/)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Geospatial](https://img.shields.io/badge/GIS-GeoPandas%20%7C%20GDAL%20%7C%20Shapely-orange.svg)](https://geopandas.org/)
@@ -112,14 +112,14 @@ pip install -e .
 
 ## 🚀 Usage
 
-### 🗺️ QGIS 3 Plugin (`HistMap Extractor`)
-Direct vectorization and live interactive drawing inside **QGIS 3.28+**:
+### 🗺️ QGIS 4 Plugin (`HistMap Extractor`)
+Direct vectorization and live interactive drawing inside **QGIS 4 (Qt 6 / PyQt6)**:
 
 ```bash
 # Automatic installation / live junction into active QGIS profile:
 python install_to_qgis.py
 ```
-1. Restart or open QGIS 3.
+1. Restart or open QGIS 4.
 2. In QGIS menu: `Plugins` -> `Manage and Install Plugins...` -> `Installed` -> Check `HistMap Extractor`.
 3. Open the dock panel via toolbar icon `🗺️ HistMap Extractor`.
 4. Draw settlement polygons with `📐 Polygon einzeichnen`, adjust parameters live, and generate GIS vector layers with authentic historical symbology!
@@ -172,14 +172,14 @@ tranchot-extract toponyms --input Sample/Nickenich.tif --output output/toponyms.
 ```
 tranchot_extractor/
 ├── gui.py                              # Desktop Application Entry Point
-├── install_to_qgis.py                  # QGIS 3 Plugin Installer & Symlinker
+├── install_to_qgis.py                  # QGIS 4 Plugin Installer & Symlinker
 ├── setup.py                            # Package Setup & Dependencies
 ├── requirements.txt                    # Pip Dependencies
 ├── .gitignore                          # Clean Git Ignore Rules
 ├── README.md                           # Main Project Documentation
 ├── WIKI.md                             # Comprehensive Developer & Architecture Wiki
 │
-├── tranchot_qgis_plugin/               # QGIS 3 Native Plugin (HistMap Extractor)
+├── tranchot_qgis_plugin/               # QGIS 4 Native Plugin (HistMap Extractor)
 │   ├── __init__.py                     # Plugin Class Factory
 │   ├── plugin.py                       # Lifecycle, Toolbar & Menu Registration
 │   ├── dockwidget.py                   # Dockable UI Panel & Control Center

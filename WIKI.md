@@ -24,7 +24,7 @@
 9. [Entwicklung, Installation & Qualitätssicherung](#9-entwicklung-installation--qualitätssicherung)
 
 > 📖 **Für Anwender:innen (Historiker:innen, Archäolog:innen, GIS-Praktiker:innen):** Siehe das praxisorientierte **[Benutzerhandbuch (HANDBUCH.md)](HANDBUCH.md)**.  
-> 🔬 **Vertiefung Farbnormalisierung:** Siehe [FARBNORMALISIERUNG_UND_GEBAEUDEEXTRAKTION.md](FARBNORMALISIERUNG_UND_GEBAEUDEEXTRAKTION.md).
+> 🔬 **Vertiefung Farbnormalisierung:** Siehe [docs/FARBNORMALISIERUNG_UND_GEBAEUDEEXTRAKTION.md](docs/FARBNORMALISIERUNG_UND_GEBAEUDEEXTRAKTION.md).
 
 ---
 
